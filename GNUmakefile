@@ -25,9 +25,10 @@ GENERATED_C_FILES = $(wildcard generated/*.c)
 .SUFFIXES: .i 
 .PHONY: all clean indent
 all:
-	$(MAKE) _carbparse_.h _carbparse_nl_.h
+	$(MAKE) _carbparse_.h
 	$(MAKE) rpsboehm
 ifdef NL
+	$(MAKE)  _carbparse_nl_.h
 	$(MAKE) nlrpsboehm
 endif
 
@@ -56,7 +57,7 @@ obj/_%.o: _%.c $(HUMAN_HEADER) | GNUmakefile get-short-git.sh
 %.i: %.c $(HUMAN_HEADER)  | GNUmakefile get-short-git.sh
 	$(CC) -UBPRS_PREPRO $(CFLAGS) -DBPRS_SHORTGIT=\"$(shell ./get-short-git.sh $^)\" -C -E $< | sed 's:^#://#:g' | $(INDENT) > $@
 
-rpsboehm: $(HUMAN_OBJ_FILES) obj/_list_.o obj/_carbparse_.o _carbparse_.h | $(HUMAN_HEADER) GNUmakefile
+rpsboehm: $(HUMAN_OBJ_FILES) obj/_list_.o obj/_carbparse_.o | _carbparse_.h  $(HUMAN_HEADER) GNUmakefile
 	$(CC) -Wall -ULINK_RPSBOEHM -g $(OPTIM)  $^ \
                $(LDFLAGS) -rdynamic -lunistring -lm -ldl -o $@
 	-[ -f _list_c.c ] && /bin/mv -vf _list_.c _list_.c~
