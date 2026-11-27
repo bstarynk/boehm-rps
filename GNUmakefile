@@ -17,14 +17,19 @@ LDFLAGS += $(shell pkg-config --libs $(PACKAGEDLIBS))
 HUMAN_HEADER= boehmrps.h
 HUMAN_C_FILES = $(wildcard [a-z]*.c)
 HUMAN_OBJ_FILES = $(patsubst %.c, obj/%.o, $(HUMAN_C_FILES))
+ifdef NL
 HUMAN_OBJ_NOLINE_FILES = $(patsubst %.c, obj/%.nl.o, $(HUMAN_C_FILES))
+endif
 ### convention generated/_*_.c are temporary
 GENERATED_C_FILES = $(wildcard generated/*.c)
 .SUFFIXES: .i 
 .PHONY: all clean indent
 all:
 	$(MAKE) _carbparse_.h _carbparse_nl_.h
-	$(MAKE) rpsboehm nlrpsboehm
+	$(MAKE) rpsboehm
+ifdef NL
+	$(MAKE) nlrpsboehm
+endif
 
 clean:
 	/bin/rm -vf *~ obj/*.o rpsboehm nlrpsboehm  _*_.c *.i *~ *% core* _carbpar*
@@ -37,9 +42,11 @@ indent:
 obj/%.o: %.c $(HUMAN_HEADER)  _carbparse_.h | GNUmakefile get-short-git.sh
 	$(CC) -UBPRS_MAKOBJ $(CFLAGS) -DBPRS_SHORTGIT=\"$(shell ./get-short-git.sh $^)\" -c $< -o $@
 
+ifdef NL
 # compile a source file to an object / compile un fichier source
 obj/%.nl.o: %.c $(HUMAN_HEADER)  _carbparse_nl_.h  | GNUmakefile get-short-git.sh
 	$(CC) -DBPRS_NOLINE=1 -UBPRS_MAKOBJ $(CFLAGS) -DBPRS_SHORTGIT=\"$(shell ./get-short-git.sh $^)\" -c $< -o $@
+endif
 
 # compile a generated source file to an object / compile un fichier source généré
 obj/_%.o: _%.c $(HUMAN_HEADER) | GNUmakefile get-short-git.sh
@@ -54,10 +61,12 @@ rpsboehm: $(HUMAN_OBJ_FILES) obj/_list_.o obj/_carbparse_.o _carbparse_.h | $(HU
                $(LDFLAGS) -rdynamic -lunistring -lm -ldl -o $@
 	-[ -f _list_c.c ] && /bin/mv -vf _list_.c _list_.c~
 
+ifdef NL
 nlrpsboehm:  $(HUMAN_OBJ_NOLINE_FILES) obj/_list_.nl.o obj/_carbparse_nl_.o | $(HUMAN_HEADER) _carbparse_nl_.h GNUmakefile
 	$(CC) -Wall -ULINK_NLRPSBOEHM -g $(OPTIM)  $^ \
                $(LDFLAGS) -rdynamic -lunistring -lm -ldl -o $@
 	-[ -f _list_c.c ] && /bin/mv -vf _list_.c _list_.c~
+endif
 
 _list_.c: GNUmakefile
 	printf "const char bprs_shortgit[] = \"%s\";\n" \
@@ -87,7 +96,7 @@ _carbparse_.c _carbparse_.h: carbparse.cbrt | GNUmakefile
 obj/_carbparse_.o: _carbparse_.c _carbparse_.h $(HUMAN_HEADER) | GNUmakefile get-short-git.sh
 	$(CC) -UBPRS_MAKCARBOBJ $(CFLAGS) -DBPRS_SHORTGIT=\"$(shell ./get-short-git.sh .)\" -c $< -o $@
 
-
+ifdef NL
 # génère l'analyseur syntaxique sans #line / emit the parsing file no #line [carburetta.com]
 _carbparse_nl_.c _carbparse_nl_.h : carbparse.cbrt | GNUmakefile
 	$(CARBURETTA) $^ -c  _carbparse_nl_.c -h _carbparse_nl_.h --nolinedir 
@@ -99,7 +108,7 @@ _carbparse_nl_.c _carbparse_nl_.h : carbparse.cbrt | GNUmakefile
 obj/_carbparse_nl_.o: _carbparse_nl_.c _carbparse_nl_.h $(HUMAN_HEADER) | GNUmakefile get-short-git.sh
 	$(CC) -UBPRS_MAKCARBNLOBJ -DRPS_NOLINE=1 $(CFLAGS) -DBPRS_SHORTGIT=\"$(shell ./get-short-git.sh .)\" -c $< -o $@
 
-
+endif
 
 
 ### end of file / fin du fichier boehm-rps/GNUmakefile
