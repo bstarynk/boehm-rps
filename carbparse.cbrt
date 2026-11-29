@@ -30,6 +30,10 @@ extern int bprs_carbparse_parse(struct bprs_carbparse_stack *stack, int sym);
 
 %type DOUBLE: double
 
+%token STRING
+
+%type STRING: const char* /*GC_MALLOC_ATOMIC-ed string*/
+
 INT: [\+\-]?[0-9]+ {
  _Pragma("message \"got Int\"");
  $$ = atoll($text);

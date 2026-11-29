@@ -17,3 +17,5 @@ fi
 exit $?
 # our magic string is below
 Boehm-Rps-Store
+10
+"abc"
