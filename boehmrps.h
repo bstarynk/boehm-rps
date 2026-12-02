@@ -57,6 +57,11 @@ typedef enum bprs_kind_en Bprs_Kind;
 
 struct bprs_carbparse_stack;
 
+struct bprs_parser_data_st {
+  const int16_t pda_magic;
+#warning incomplete bprs_parser_data_st
+};
+
 struct bprs_value_st
 {
   const Bprs_Kind v_kind;

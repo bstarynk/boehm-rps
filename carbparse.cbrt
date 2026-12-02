@@ -13,8 +13,8 @@ struct bprs_carbparse_stack;
 extern void bprs_carbparse_stack_init(struct bprs_carbparse_stack *stack);
 extern void bprs_carbparse_stack_cleanup(struct bprs_carbparse_stack *stack);
 extern int bprs_carbparse_lex(struct bprs_carbparse_stack *stack);
-extern int bprs_carbparse_scan(struct bprs_carbparse_stack *stack);
-extern int bprs_carbparse_parse(struct bprs_carbparse_stack *stack, int sym);
+extern int bprs_carbparse_scan(struct bprs_carbparse_stack *stack, struct bprs_parser_data_st*);
+extern int bprs_carbparse_parse(struct bprs_carbparse_stack *stack, int sym, struct bprs_parser_data_st*);
 %%
 
 
@@ -22,6 +22,7 @@ extern int bprs_carbparse_parse(struct bprs_carbparse_stack *stack, int sym);
 
 %prefix bprs_carbparse_
 
+%params struct bprs_parser_data_st*
 %token INT
 
 %type INT: intptr_t
@@ -47,7 +48,8 @@ DOUBLE:  [\+\-]?([0-9]+\.)|([0-9]*\.[0-9]+)([eE][\+\-]?[0-9]+)? {
 
 : [\ \t\r\f]+; 			/*skip whitespace*/
 
-//: [\n] { _Pragma("message \"got newline\""); };
+//: [\n] { _Pragma("message \"got °newline\""); \
+};
 
 %grammar%
 
