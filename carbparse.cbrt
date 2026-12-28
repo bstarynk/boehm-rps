@@ -1,5 +1,6 @@
 // file boehm-rps/carbparse.cbrt
 // SPDX-License-Identifier: GPL-3.0-or-later
+// -*- C++-mode -*-
 // (C) copyright © 2026 Basile STARYNKEVITCH, France
 // email <basile@starynkevitch.net>
 // GPL licensed open source software - no warranty
@@ -45,6 +46,9 @@ DOUBLE:  [\+\-]?([0-9]+\.)|([0-9]*\.[0-9]+)([eE][\+\-]?[0-9]+)? {
  $$ = atof($text);
 }
 
+%mode IN_STRING
+STRING: \" {$set_mode(IN_STRING);
+}
 
 : [\ \t\r\f]+; 			/*skip whitespace*/
 
