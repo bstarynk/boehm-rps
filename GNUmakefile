@@ -45,7 +45,7 @@ obj/%.o: %.c $(HUMAN_HEADER)  _carbparse_.h | GNUmakefile get-short-git.sh
 
 ifdef NL
 # compile a source file to an object / compile un fichier source
-obj/%.nl.o: %.c $(HUMAN_HEADER)  _carbparse_nl_.h  | GNUmakefile get-short-git.sh
+obj/%.nl.o: _carbparse_nl_.c $(HUMAN_HEADER)  _carbparse_nl_.h  | GNUmakefile get-short-git.sh
 	$(CC) -DBPRS_NOLINE=1 -UBPRS_MAKOBJ $(CFLAGS) -DBPRS_SHORTGIT=\"$(shell ./get-short-git.sh $^)\" -c $< -o $@
 endif
 
