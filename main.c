@@ -153,7 +153,8 @@ _bprs_process_progargs (int argc, char **argv)
       if (loopcnt > argc + 2)
         BPRS_FATAL ("too many %d loops for %d program arguments (git %s)",
                     loopcnt, argc, bprs_shortgit);
-      argcod = getopt_long (argc, argv, "vVHL:P:R:O:A:",        /// optix may change
+      argcod = getopt_long (argc, argv, "vVHL:P:R:O:A:",
+                            /// optix may change
                             _bprs_options, &optix);
       if (argcod < 0)
         return;
@@ -518,7 +519,7 @@ calloc (size_t nbelem, size_t elemsiz)
     BPRS_FATAL ("calloc nbelem=%ld elemsiz=%ld too big",
                 (long) nbelem, (long) elemsiz);
   if ((((unsigned long) nbelem * (unsigned long) elemsiz) >> 10)
-      < (32 << 20) /* 32 Gigabytes */ )
+      > (32 << 20) /* 32 Gigabytes */ )
     BPRS_FATAL ("calloc nbelem=%ld elemsiz=%ld too much",
                 (long) nbelem, (long) elemsiz);
   void *p = GC_MALLOC (nbelem * elemsiz);
