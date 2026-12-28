@@ -88,7 +88,7 @@ _list_.c: GNUmakefile
 
 # génère l'analyseur syntaxique / emit the parsing file [carburetta.com]
 _carbparse_.c _carbparse_.h: carbparse.cbrt | GNUmakefile
-	$(CARBURETTA) $^  -n -c _carbparse_.c -h
+	$(CARBURETTA) $^  --sym-names -c _carbparse_.c -h
 	cp _carbparse_.c _carbparse_.c%
 	$(INDENT) _carbparse_.c
 	cp _carbparse_.h _carbparse_.h%
@@ -100,7 +100,7 @@ obj/_carbparse_.o: _carbparse_.c _carbparse_.h $(HUMAN_HEADER) | GNUmakefile get
 ifdef NL
 # génère l'analyseur syntaxique sans #line / emit the parsing file no #line [carburetta.com]
 _carbparse_nl_.c _carbparse_nl_.h : carbparse.cbrt | GNUmakefile
-	$(CARBURETTA) $^ -c  _carbparse_nl_.c -h _carbparse_nl_.h --nolinedir 
+	$(CARBURETTA) $^ --sym-names -c  _carbparse_nl_.c -h _carbparse_nl_.h --nolinedir 
 	cp _carbparse_nl_.c _carbparse_nl_.c%
 	$(INDENT) _carbparse_nl_.c
 	cp _carbparse_nl_.h _carbparse_nl_.h%
