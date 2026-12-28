@@ -23,7 +23,7 @@ extern int bprs_carbparse_parse(struct bprs_carbparse_stack *stack, int sym, str
 
 %prefix bprs_carbparse_
 
-%params struct bprs_parser_data_st*
+%params struct bprs_parser_data_st*data
 %token INT
 
 %type INT: intptr_t
@@ -47,13 +47,29 @@ DOUBLE:  [\+\-]?([0-9]+\.)|([0-9]*\.[0-9]+)([eE][\+\-]?[0-9]+)? {
 }
 
 %mode IN_STRING
-STRING: \" {$set_mode(IN_STRING);
+STRING: \" {
+    $set_mode(IN_STRING);
+    assert(data && data->pda_magic == BPRS_PDA_MAGIC);
+    if (data->pda_bufsiz > data->pda_buflen + 2) {
+      unsigned newsiz = 1+((5*data->pda_buflen/4+10)|0x3f);
+      assert (newsiz > data->pda_bufsiz);
+      char*newbuf = GC_MALLOC_ATOMIC(newsiz);
+      assert(newbuf);
+      memset (newbuf, 0, sizeof(newsiz));
+      if (data->pda_bufsiz>0) {
+         memcpy (newbuf, data->pda_buf, data->pda_buflen);
+      GC_FREE(data->pda_buf);
+      };
+      data->pda_buf = newbuf;
+      data->pda_bufsiz = newsiz;
+    }
 }
 
-: [\ \t\r\f]+; 			/*skip whitespace*/
+: [\ \t\r\f]+;                  /*skip whitespace*/
 
-//: [\n] { _Pragma("message \"got °newline\""); \
-};
+: [\n] { _Pragma("message \"got °newline\""); \
+  assert(data&&data->pda_magic==BPRS_PDA_MAGIC); \
+  data->pda_lineno++; }
 
 %grammar%
 
