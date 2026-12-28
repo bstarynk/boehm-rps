@@ -16,6 +16,7 @@ extern void bprs_carbparse_stack_cleanup(struct bprs_carbparse_stack *stack);
 extern int bprs_carbparse_lex(struct bprs_carbparse_stack *stack);
 extern int bprs_carbparse_scan(struct bprs_carbparse_stack *stack, struct bprs_parser_data_st*);
 extern int bprs_carbparse_parse(struct bprs_carbparse_stack *stack, int sym, struct bprs_parser_data_st*);
+extern void bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned bytlen);
 %%
 
 
@@ -46,12 +47,54 @@ DOUBLE:  [\+\-]?([0-9]+\.)|([0-9]*\.[0-9]+)([eE][\+\-]?[0-9]+)? {
  $$ = atof($text);
 }
 
-%mode IN_STRING
-STRING: \" {
-    $set_mode(IN_STRING);
+%mode INSTRING
+
+STRING: [\"] {
+    $set_mode(INSTRING);
     assert(data && data->pda_magic == BPRS_PDA_MAGIC);
-    if (data->pda_bufsiz > data->pda_buflen + 2) {
-      unsigned newsiz = 1+((5*data->pda_buflen/4+10)|0x3f);
+}
+
+<INSTRING>STRING: [a-zA-Z0-9_\ \t\r\f]+ {
+  assert(data && data->pda_magic == BPRS_PDA_MAGIC);
+  unsigned sz = (unsigned) strlen($text);
+  bprs_carbparse_buffer_grow(data, sz);
+  strcpy(data->pda_buf+data->pda_buflen, $text);
+  data->pda_buflen += sz;
+}
+
+<INSTRING>STRING: \\[ntrvefqQ_\\'\"] {
+  assert(data && data->pda_magic == BPRS_PDA_MAGIC);
+  bprs_carbparse_buffer_grow(data, 5);
+  switch($text[1]) {
+  case 'n': data->pda_buf[data->pda_buflen++] = '\n'; break;
+  case 't': data->pda_buf[data->pda_buflen++] = '\t'; break;
+  case 'r': data->pda_buf[data->pda_buflen++] = '\r'; break;
+  case 'v': data->pda_buf[data->pda_buflen++] = '\v'; break;
+  case 'e': data->pda_buf[data->pda_buflen++] = '\e'; break;
+  case 'f': data->pda_buf[data->pda_buflen++] = '\f'; break;
+  case '_': data->pda_buf[data->pda_buflen++] = ' '; break;
+  case 'q': case '\'': data->pda_buf[data->pda_buflen++] = '\''; break;
+  case 'Q': case '\"': data->pda_buf[data->pda_buflen++] = '\"'; break;
+  };
+}
+
+: [\ \t\r\f]+;                  /*skip whitespace*/
+
+: [\n] { _Pragma("message \"got °newline\""); \
+  assert(data&&data->pda_magic==BPRS_PDA_MAGIC); \
+  data->pda_lineno++; }
+
+%grammar%
+
+%%
+
+_Pragma("message \"end carbparse.cbrt in boehm-gc\"");
+void
+bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned bytlen)
+{
+   assert (data && data->pda_magic==BPRS_PDA_MAGIC);
+    if (data->pda_bufsiz >= data->pda_buflen + bytlen) {
+      unsigned newsiz = 1+((5*data->pda_buflen/4+bytlen)|0x3f);
       assert (newsiz > data->pda_bufsiz);
       char*newbuf = GC_MALLOC_ATOMIC(newsiz);
       assert(newbuf);
@@ -65,21 +108,11 @@ STRING: \" {
     }
 }
 
-: [\ \t\r\f]+;                  /*skip whitespace*/
-
-: [\n] { _Pragma("message \"got °newline\""); \
-  assert(data&&data->pda_magic==BPRS_PDA_MAGIC); \
-  data->pda_lineno++; }
-
-%grammar%
-
-%%
-_Pragma("message \"end carbparse.cbrt in boehm-gc\"");
-
 /****************
  **                           for Emacs...
  ** Local Variables: ;;
  ** compile-command: "make -j3" ;;
+ ** mode: "C++" ;;
  ** End: ;;
  ****************/
 
