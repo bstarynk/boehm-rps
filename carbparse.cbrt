@@ -1,7 +1,7 @@
 // file boehm-rps/carbparse.cbrt
 // SPDX-License-Identifier: GPL-3.0-or-later
 // -*- C++-mode -*-
-// (C) copyright © 2026 Basile STARYNKEVITCH, France
+// (C) copyright © 2026 Basile STARYNKEVITCH, 92340 Bourg-la-Reine, France
 // email <basile@starynkevitch.net>
 // GPL licensed open source software - no warranty
 #include "boehmrps.h"
@@ -25,6 +25,9 @@ extern void bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned
 %prefix bprs_carbparse_
 
 %params struct bprs_parser_data_st*data
+
+%nt input input_phrase
+
 %token INT
 
 %type INT: intptr_t
@@ -34,6 +37,10 @@ extern void bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned
 %type DOUBLE: double
 
 %token STRING
+
+%token OBJID
+
+%type OBJID: struct bprs_objid_st
 
 %type STRING: const char* /*GC_MALLOC_ATOMIC-ed string*/
 
@@ -46,15 +53,40 @@ DOUBLE:  [\+\-]?([0-9]+\.)|([0-9]*\.[0-9]+)([eE][\+\-]?[0-9]+)? {
  _Pragma("message \"got Double\"");
  $$ = atof($text);
 }
-
-%mode INSTRING
-
-STRING: [\"] {
-    $set_mode(INSTRING);
-    assert(data && data->pda_magic == BPRS_PDA_MAGIC);
+DOUBLE:  [\+\-]?0[Xx]([0-9a-fA-F]+\.)|([0-9a-FA-F]*\.[0-9a-fA-F]+)([pP][\+\-]?[0-9]+)? {
+ _Pragma("message \"got Double\"");
+ $$ = atof($text);
 }
 
-<INSTRING>STRING: [a-zA-Z0-9_\ \t\r\f]+ {
+OBJID: [_][O-9a-zA-Z]+[_][0-9a-zA-Z]+ {
+  char *endhi= NULL, *endlo= NULL;
+  assert(data && data->pda_magic == BPRS_PDA_MAGIC);
+  $$.id_hi = (uint32_t)strtol($text+1, &endhi, 36);
+  if (!endhi || *endhi!='_' || $$.id_hi == 0)
+    BPRS_WARNING ("invalid object id %s (bad hi) [%s:%d]", $text,
+                  data->pda_path, data->pda_lineno);
+  $$.id_lo = (uint64_t)strtoll(endhi+1, &endlo, 36);
+  if (!endlo || $$.id_lo == 0)
+    BPRS_WARNING ("invalid object id %s (bad lo) [%s:%d]", $text,
+                  data->pda_path, data->pda_lineno);
+}
+
+%mode INSIDE_STRING
+
+STRING: [\"] {
+    assert(data && data->pda_magic == BPRS_PDA_MAGIC);
+    $set_mode(INSIDE_STRING);
+}
+
+<INSIDE_STRING>STRING: [\"] {
+  assert(data && data->pda_magic == BPRS_PDA_MAGIC);
+  $set_mode(DEFAULT);
+  $$ = GC_MALLOC_ATOMIC(data->pda_buflen+1);
+  memcpy($$, data->pda_buf, data->pda_buflen);
+  memset(data->pda_buf, 0, data->pda_buflen);
+ }
+
+<INSIDE_STRING>STRING: [a-zA-Z0-9_\ \t\r\f]+ {
   assert(data && data->pda_magic == BPRS_PDA_MAGIC);
   unsigned sz = (unsigned) strlen($text);
   bprs_carbparse_buffer_grow(data, sz);
@@ -62,7 +94,7 @@ STRING: [\"] {
   data->pda_buflen += sz;
 }
 
-<INSTRING>STRING: \\[ntrvefqQ_\\'\"] {
+<INSIDE_STRING>STRING: \\[ntrvefqQ_\\'\"] {
   assert(data && data->pda_magic == BPRS_PDA_MAGIC);
   bprs_carbparse_buffer_grow(data, 5);
   switch($text[1]) {
@@ -75,6 +107,9 @@ STRING: [\"] {
   case '_': data->pda_buf[data->pda_buflen++] = ' '; break;
   case 'q': case '\'': data->pda_buf[data->pda_buflen++] = '\''; break;
   case 'Q': case '\"': data->pda_buf[data->pda_buflen++] = '\"'; break;
+  default:
+    BPRS_WARNING("bad escape %s in string [%s:%d]",
+                 $text, data->pda_path, data->pda_lineno);
   };
 }
 
@@ -85,6 +120,13 @@ STRING: [\"] {
   data->pda_lineno++; }
 
 %grammar%
+
+%end_token END
+
+input: END;
+
+input: input_phrase input;
+
 
 %%
 
