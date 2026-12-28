@@ -57,8 +57,13 @@ typedef enum bprs_kind_en Bprs_Kind;
 
 struct bprs_carbparse_stack;
 
+#define BPRS_PDA_MAGIC 0x6e1f /*28191*/
 struct bprs_parser_data_st {
-  const int16_t pda_magic;
+  const uint16_t pda_magic;     /* should be BPRS_PDA_MAGIC */
+  unsigned pda_bufsiz;
+  unsigned pda_buflen;
+  char* pda_buf;
+  int pda_lineno;
 #warning incomplete bprs_parser_data_st
 };
 
@@ -308,7 +313,7 @@ extern void bprs_process_loaded_file (Bprs_Loaded_File *);
 /****************
  **                           for GNU Emacs...
  ** Local Variables: ;;
- ** compile-command: "make -j2" ;;
+ ** compile-command: "make -j4" ;;
  ** End: ;;
  ****************/
 
