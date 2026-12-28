@@ -69,6 +69,7 @@ struct bprs_parser_data_st
   char *pda_buf;
   char const* pda_path;
   int pda_lineno;
+  FILE* pda_inpf;
 #warning incomplete bprs_parser_data_st
 };
 
