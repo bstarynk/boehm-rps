@@ -59,7 +59,7 @@ obj/_%.o: _%.c $(HUMAN_HEADER) | GNUmakefile get-short-git.sh
 
 rpsboehm: $(HUMAN_OBJ_FILES) obj/_list_.o obj/_carbparse_.o | _carbparse_.h  $(HUMAN_HEADER) GNUmakefile
 	$(CC) -Wall -ULINK_RPSBOEHM -g $(OPTIM)  $^ \
-               $(LDFLAGS) -rdynamic -lunistring -lm -ldl -o $@
+               $(LDFLAGS) -rdynamic -lunistring -lm -lbacktrace -ldl -o $@
 	-[ -f _list_c.c ] && /bin/mv -vf _list_.c _list_.c~
 
 ifdef NL
