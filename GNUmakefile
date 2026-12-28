@@ -8,7 +8,7 @@ CARBURETTA = carburetta #parser generator from carburetta.com
 INDENT ?= indent
 ### une fois que le logiciel fonctionne et a été débogué faire make clean
 ### puis make OPTIM=-O1
-### once the software is debugged so make clean then make OPTIM=-O1
+### once the software is debugged run make clean then make OPTIM=-O1
 OPTIM ?= -Og
 CFLAGS += -Wall -Wextra -Wmissing-prototypes -std=gnu17 $(OPTIM) -g
 PACKAGEDLIBS= bdw-gc readline
@@ -88,7 +88,7 @@ _list_.c: GNUmakefile
 
 # génère l'analyseur syntaxique / emit the parsing file [carburetta.com]
 _carbparse_.c _carbparse_.h: carbparse.cbrt | GNUmakefile
-	$(CARBURETTA) $^  -c _carbparse_.c -h _carbparse_.h
+	$(CARBURETTA) $^  -n -c _carbparse_.c -h
 	cp _carbparse_.c _carbparse_.c%
 	$(INDENT) _carbparse_.c
 	cp _carbparse_.h _carbparse_.h%
