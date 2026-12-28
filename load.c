@@ -99,6 +99,14 @@ bprs_process_loaded_file (Bprs_Loaded_File *ld)
   if (bprs_verbose)
     printf ("%s process loaded file %s:%d\n",
             bprs_progargv (0), ld->ldf_path, ld->ldf_lineno);
+  struct bprs_parser_data_st pdata;
+  const unsigned bsiz= 256;
+  *(uint16_t*)(&pdata.pda_magic) = BPRS_PDA_MAGIC;
+  pdata.pda_bufsiz = bsiz;
+  pdata.pda_buf = GC_MALLOC_ATOMIC(bsiz);
+  memset (pdata.pda_buf, 0, bsiz);
+  pdata.pda_path = ld->ldf_path;
+  pdata.pda_lineno = ld->ldf_lineno;
 #warning incomplete bprs_process_loaded_file
   BPRS_WARNING ("incomplete bprs_process_loaded_file %s", ld->ldf_path);
 }                               /* end bprs_process_loaded_file */
