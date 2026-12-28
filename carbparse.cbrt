@@ -40,6 +40,9 @@ extern void bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned
 
 %token OBJID
 
+%token MAKOBJ
+%token MAKTUP
+
 %type OBJID: struct bprs_objid_st
 
 %type STRING: const char* /*GC_MALLOC_ATOMIC-ed string*/
@@ -73,6 +76,10 @@ OBJID: [_][O-9a-zA-Z]+[_][0-9a-zA-Z]+ {
     BPRS_WARNING ("invalid object id %s (bad lo) [%s:%d]", $text,
                   data->pda_path, data->pda_lineno);
 }
+
+MAKOBJ: [\$][~]"MAKOBJ";
+
+MAKTUP: [\$][~]"MAKTUP";
 
 %mode INSIDE_STRING
 
@@ -130,6 +137,10 @@ input: END;
 
 input: input_phrase input;
 
+input_phrase: MAKOBJ OBJID {
+  assert(data && data->pda_magic==BPRS_PDA_MAGIC);
+  _Pragma("message incomplete input_phrase");
+}
 
 %%
 
