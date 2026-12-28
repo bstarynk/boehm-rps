@@ -91,6 +91,35 @@ bprs_show_version (void)
       else
         printf ("\t %-22s : ??\n", *pfil);
     };
+  struct utsname uts;
+  memset (&uts, 0, sizeof(uts));
+  if (uname (&uts))
+    BPRS_FATAL("uname failed (%s)", strerror(errno));
+  printf("Bprs_Int: size %zd align %zd\n",
+         sizeof(Bprs_Int), alignof(Bprs_Int));
+  printf("Bprs_Double: size %zd align %zd\n",
+         sizeof(Bprs_Double), alignof(Bprs_Double));
+  printf("empty Bprs_String: size %zd align %zd\n",
+         sizeof(Bprs_String), alignof(Bprs_String));
+  printf("empty Bprs_Tuple: size %zd align %zd\n",
+         sizeof(Bprs_Tuple), alignof(Bprs_Tuple));
+  printf("empty Bprs_Set: size %zd align %zd\n",
+         sizeof(Bprs_Set), alignof(Bprs_Set));
+  printf("raw Bprs_Object: size %zd align %zd\n",
+         sizeof(Bprs_Object), alignof(Bprs_Object));
+  printf("struct brps_attrpair_st: size %zd align %zd\n",
+         sizeof(struct bprs_attrpair_st),
+         alignof(struct bprs_attrpair_st));
+  printf("struct brps_objid_st: size %zd align %zd\n",
+         sizeof(struct bprs_objid_st),
+         alignof(struct bprs_objid_st));
+  printf("## GNU libc version %s\n", gnu_get_libc_version());
+  printf("## for %s host %s git %s\n", bprs_executable(),
+         bprs_host(), BPRS_SHORTGIT);
+  printf("## sysname %s, nodename %s, release %s\n"
+         "## version %s, machine %s\n",
+         uts.sysname, uts.nodename, uts.release, uts.version,
+         uts.machine);
   fflush (stdout);
 }                               /* end bprs_show_version */
 

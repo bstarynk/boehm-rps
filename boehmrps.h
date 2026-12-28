@@ -20,6 +20,7 @@
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <stdalign.h>
 #include <assert.h>
 #include <math.h>
 #include <string.h>
@@ -35,6 +36,8 @@
 #include <errno.h>
 #include <readline/readline.h>
 #include <sys/random.h>
+#include <sys/utsname.h>
+#include <gnu/libc-version.h>
 
 #ifndef BPRS_SHORTGIT
 #error compile commnd should define BPRS_SHORTGIT
@@ -64,7 +67,7 @@ struct bprs_parser_data_st
   unsigned pda_bufsiz;
   unsigned pda_buflen;
   char *pda_buf;
-  char *pda_path;
+  char const* pda_path;
   int pda_lineno;
 #warning incomplete bprs_parser_data_st
 };
