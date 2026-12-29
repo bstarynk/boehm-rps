@@ -72,9 +72,12 @@ struct bprs_carbparse_stack;
 struct bprs_parser_data_st
 {
   const uint16_t pda_magic;	/* should be BPRS_PDA_MAGIC */
-  unsigned pda_bufsiz;
-  unsigned pda_buflen;
-  char *pda_buf;
+  unsigned pda_bufsiz;          /* allocated size of pda_buf */
+  unsigned pda_buflen;          /* used length of pda_buf */
+  char *pda_buf;                /* GC_MALLOC_ATOMIC-ed buffer */
+  unsigned pda_ptrsiz;          /* allocated word size of pda_ptrarr */
+  unsigned pda_ptrlen;          /* used word length of pda_ptrarr */
+  void **pda_ptrarr;                /* GC_MALLOC-ed array */
   char const* pda_path;
   int pda_lineno;
   FILE* pda_inpf;
