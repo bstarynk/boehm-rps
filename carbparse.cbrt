@@ -1,6 +1,6 @@
 // file boehm-rps/carbparse.cbrt
 // SPDX-License-Identifier: GPL-3.0-or-later
-// -*- C++-mode -*-
+// -*- c++-mode -*-
 // (C) copyright © 2026 Basile STARYNKEVITCH, 92340 Bourg-la-Reine, France
 // email <basile@starynkevitch.net>
 // GPL licensed open source software - no warranty
@@ -38,6 +38,8 @@ extern void bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned
 
 %token STRING
 
+%token LEFT_PAREN LEFT_BRACKET RIGHT_PAREN RIGHT_BRACKET COMMA SEMICOLON
+
 %token OBJID
 
 %token MAKOBJ
@@ -47,9 +49,25 @@ extern void bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned
 
 %type STRING: const char* /*GC_MALLOC_ATOMIC-ed string*/
 
+LEFT_PAREN: [\(] {
+     _Pragma("message \"got Left-paren\"");
+  }
+
+RIGHT_PAREN: [\)] {
+     _Pragma("message \"got Right-paren\"");
+  }
+
+COMMA: [\,] {
+     _Pragma("message \"got Comma\"");
+  }
+
+SEMICOLON: [\;] {
+     _Pragma("message \"got Semicolon\"");
+  }
+
 INT: [\+\-]?[0-9]+ {
  _Pragma("message \"got Int\"");
- assert (data && data->pda_magic==BPRS_PDA_MAGIC);
+ assert (data && data->pda_magic == BPRS_PDA_MAGIC);
  $$ = atoll($text);
 }
 
@@ -126,7 +144,7 @@ STRING: [\"] {
 : [\ \t\r\f]+;                  /*skip whitespace*/
 
 : [\n] { _Pragma("message \"got °newline\""); \
-  assert(data&&data->pda_magic==BPRS_PDA_MAGIC); \
+  assert(data && data->pda_magic==BPRS_PDA_MAGIC); \
   data->pda_lineno++; }
 
 %grammar%
@@ -139,6 +157,7 @@ input: input_phrase input;
 
 input_phrase: MAKOBJ OBJID {
   assert(data && data->pda_magic==BPRS_PDA_MAGIC);
+  data->pda_ob1 = bprs_object_load (data->pda_inpf, $1.id_hi, $1.id_lo);
   _Pragma("message incomplete input_phrase");
 }
 
