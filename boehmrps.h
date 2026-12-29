@@ -45,6 +45,14 @@
 
 #define BPRS_MAGIC_STRING "Boehm-Rps-Store"
 
+typedef struct bprs_value_st Bprs_Value;
+typedef struct bprs_int_st Bprs_Int;
+typedef struct bprs_double_st Bprs_Double;
+typedef struct bprs_string_st Bprs_String;
+typedef struct bprs_tuple_st Bprs_Tuple;
+typedef struct bprs_set_st Bprs_Set;
+typedef struct bprs_object_st Bprs_Object;
+
 enum bprs_kind_en
 {
   BprsKind__None,
@@ -70,6 +78,12 @@ struct bprs_parser_data_st
   char const* pda_path;
   int pda_lineno;
   FILE* pda_inpf;
+  void* pda_data1;
+  void* pda_data2;
+  Bprs_Value* pda_val1;
+  Bprs_Value* pda_val2;
+  Bprs_Object* pda_ob1;
+  Bprs_Object* pda_ob2;
 #warning incomplete bprs_parser_data_st
 };
 
@@ -80,13 +94,6 @@ struct bprs_value_st
   const int32_t v_magic;
   const char v_bytes[];
 };
-typedef struct bprs_value_st Bprs_Value;
-typedef struct bprs_int_st Bprs_Int;
-typedef struct bprs_double_st Bprs_Double;
-typedef struct bprs_string_st Bprs_String;
-typedef struct bprs_tuple_st Bprs_Tuple;
-typedef struct bprs_set_st Bprs_Set;
-typedef struct bprs_object_st Bprs_Object;
 
 #define BPRS_INT_MAGIC 68140917	/* 0x40fbf75 */
 #define BPRS_MASK_INT 0x7fef
