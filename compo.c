@@ -8,7 +8,7 @@
  * Author(s): Basile Starynkevitch, 92340 Bourg-la-Reine, France
  *      <basile@starynkevitch.net>
  *
- *      © Copyright (C) 2026 Basile Starynkevitch
+ *      © Copyright (C) 2026 - 2027 Basile Starynkevitch
  *
  ****/
 #include "boehmrps.h"
