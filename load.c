@@ -115,6 +115,7 @@ bprs_process_loaded_file (Bprs_Loaded_File *ld)
   pdata.pda_path = ld->ldf_path;
   pdata.pda_lineno = ld->ldf_lineno;
   pdata.pda_inpf = ld->ldf_file;
+  pdata.pda_seq =   bprs_seq_gc_alloc (bsiz / 2);
 #warning incomplete bprs_process_loaded_file
   BPRS_WARNING ("incomplete bprs_process_loaded_file %s", ld->ldf_path);
 }				/* end bprs_process_loaded_file */
