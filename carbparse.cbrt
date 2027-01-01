@@ -1,7 +1,7 @@
-// file boehm-rps/carbparse.cbrt
+// file boehm-rps/carbparse.cbrt -*- C++ -*-
 // SPDX-License-Identifier: GPL-3.0-or-later
-// -*- c++-mode -*-
-// (C) copyright © 2026 Basile STARYNKEVITCH, 92340 Bourg-la-Reine, France
+//
+// (C) copyright © 2026 - 2027 Basile STARYNKEVITCH, 92340 Bourg-la-Reine, France
 // email <basile@starynkevitch.net>
 // GPL licensed open source software - no warranty
 #include "boehmrps.h"
@@ -17,6 +17,7 @@ extern int bprs_carbparse_lex(struct bprs_carbparse_stack *stack);
 extern int bprs_carbparse_scan(struct bprs_carbparse_stack *stack, struct bprs_parser_data_st*);
 extern int bprs_carbparse_parse(struct bprs_carbparse_stack *stack, int sym, struct bprs_parser_data_st*);
 extern void bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned bytlen);
+extern void bprs_carbparse_pointer_grow(struct bprs_parser_data_st*data, unsigned wordlen);
 %%
 
 
@@ -110,7 +111,7 @@ STRING: [\"] {
   assert(data && data->pda_magic == BPRS_PDA_MAGIC);
   $set_mode(DEFAULT);
   $$ = GC_MALLOC_ATOMIC(data->pda_buflen+1);
-  memcpy($$, data->pda_buf, data->pda_buflen);
+  memcpy((void*)$$, data->pda_buf, data->pda_buflen);
   memset(data->pda_buf, 0, data->pda_buflen);
  }
 
@@ -158,12 +159,17 @@ input: input_phrase input;
 input_phrase: MAKOBJ OBJID {
   assert(data && data->pda_magic==BPRS_PDA_MAGIC);
   data->pda_ob1 = bprs_object_load (data->pda_inpf, $1.id_hi, $1.id_lo);
-  _Pragma("message incomplete input_phrase");
+  _Pragma("message \"incomplete input_phrase MAKOBJ\"");
 }
 
+input_phrase: MAKTUP LEFT_PAREN RIGHT_PAREN {
+  assert(data && data->pda_magic==BPRS_PDA_MAGIC);
+  _Pragma("message \"incomplete input_phrase MAKTUP\"");
+}
 %%
 
 _Pragma("message \"end carbparse.cbrt in boehm-gc\"");
+
 void
 bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned bytlen)
 {
@@ -173,13 +179,34 @@ bprs_carbparse_buffer_grow(struct bprs_parser_data_st*data, unsigned bytlen)
       assert (newsiz > data->pda_bufsiz);
       char*newbuf = GC_MALLOC_ATOMIC(newsiz);
       assert(newbuf);
-      memset (newbuf, 0, sizeof(newsiz));
+      memset (newbuf, 0, newsiz);
       if (data->pda_bufsiz>0) {
          memcpy (newbuf, data->pda_buf, data->pda_buflen);
       GC_FREE(data->pda_buf);
       };
       data->pda_buf = newbuf;
       data->pda_bufsiz = newsiz;
+    }
+}
+
+void
+bprs_carbparse_pointer_grow(struct bprs_parser_data_st*data, unsigned wordlen)
+{
+   assert (data && data->pda_magic==BPRS_PDA_MAGIC);
+    if (data->pda_ptrsiz >= data->pda_ptrlen + wordlen) {
+      unsigned newsiz = 1+((5*data->pda_ptrlen/4+wordlen)|0x3f);
+      assert (newsiz > data->pda_ptrsiz);
+      assert (newsiz < (4<<20));
+      void*newarr = GC_MALLOC(newsiz*sizeof(void*));
+      assert(newarr);
+      memset (newarr, 0, newsiz*sizeof(void*));
+      if (data->pda_ptrsiz>0) {
+	memcpy ((void*)newarr,
+		(void*)data->pda_ptrarr, sizeof(void*)*(data->pda_ptrlen));
+      GC_FREE(data->pda_ptrarr);
+      };
+      data->pda_ptrarr = newarr;
+      data->pda_ptrsiz = newsiz;
     }
 }
 
