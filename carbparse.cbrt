@@ -162,8 +162,8 @@ input: END;
 
 input: input_phrase input;
 
-%type valseq: struct bprs_sequence_st* ;
-valseq: { $$= NULL; };
+%type valseq: struct bprs_sequence_st*
+valseq: { $$= NULL; }
 
 
 
