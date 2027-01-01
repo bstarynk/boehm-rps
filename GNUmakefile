@@ -37,7 +37,8 @@ clean:
 	/bin/rm -vf *~ obj/*.o rpsboehm nlrpsboehm  _*_.c *.i *~ *% core* _carbpar*
 
 wordcount: carbparse.cbrt $(HUMAN_HEADER)  $(HUMAN_C_FILES) | GNUmakefile
-	$(WC) --chars --max-line-length $^ < /dev/null
+	@printf "#char line  width    file\n"
+	@$(WC) --chars --lines --max-line-length $^ < /dev/null
 
 indent:
 	$(INDENT) -v $(HUMAN_HEADER)
