@@ -66,6 +66,7 @@ enum bprs_kind_en
 };
 typedef enum bprs_kind_en Bprs_Kind;
 
+struct bprs_sequence_st;
 struct bprs_carbparse_stack;
 
 #define BPRS_PDA_MAGIC 0x6e1f	/*28191 */
@@ -87,6 +88,7 @@ struct bprs_parser_data_st
   Bprs_Value *pda_val2;
   Bprs_Object *pda_ob1;
   Bprs_Object *pda_ob2;
+  struct bprs_sequence_st *pda_seq;
 #warning incomplete bprs_parser_data_st
 };
 
@@ -100,6 +102,7 @@ struct bprs_sequence_st
   void **seq_buf;		/* GC_MALLOC-ed buffer */
 };
 
+struct bprs_sequence_st *bprs_seq_gc_alloc (unsigned siz);
 void bprs_seq_initialize (struct bprs_sequence_st *sq, unsigned siz);
 void bprs_seq_append (struct bprs_sequence_st *sq, const void *ptr);
 int bprs_seq_length (const struct bprs_sequence_st *sq);
