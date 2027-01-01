@@ -1,8 +1,10 @@
 ## file boehm-rps/GNUmakefile
+## SPDX-License-Identifier: LGPL-3.0-or-later
 ## see https://github.com/bstarynk/boehm-rps
 ## Author(s):
 ##      Basile STARYNKEVITCH, 92340 Bourg-la-Reine, France,
 ##                    <basile@starynkevitch.net>
+##      © Copyright (C) 2026 - 2027 Basile Starynkevitch
 CC = gcc #the Gnu C compiler
 WC ?= wc # POSIX word counter
 CARBURETTA = carburetta #parser generator from carburetta.com

@@ -27,7 +27,7 @@ extern void bprs_carbparse_pointer_grow(struct bprs_parser_data_st*data, unsigne
 
 %params struct bprs_parser_data_st*data
 
-%nt input input_phrase
+%nt input input_phrase valseq objseq valexpr objexpr 
 
 %token INT
 
@@ -79,7 +79,7 @@ DOUBLE:  [\+\-]?([0-9]+\.)|([0-9]*\.[0-9]+)([eE][\+\-]?[0-9]+)? {
 }
 DOUBLE:  [\+\-]?0[Xx]([0-9a-fA-F]+\.)|([0-9a-FA-F]*\.[0-9a-fA-F]+)([pP][\+\-]?[0-9]+)? {
   assert (data && data->pda_magic==BPRS_PDA_MAGIC);
- _Pragma("message \"got Double\"");
+ _Pragma("message \"got hex-Double\"");
  $$ = atof($text);
 }
 
@@ -99,6 +99,12 @@ OBJID: [_][O-9a-zA-Z]+[_][0-9a-zA-Z]+ {
 MAKOBJ: [\$][~]"MAKOBJ";
 
 MAKTUP: [\$][~]"MAKTUP";
+
+MAKOBJ: [\xC2\xB0]"MAKOBJ";	// ° (degree sign) MAKEOBJ
+
+MAKTUP: [\$][~]"MAKTUP";
+
+MAKTUP: [\xC2][\xB0]"MAKTUP";
 
 %mode INSIDE_STRING
 
@@ -155,6 +161,10 @@ STRING: [\"] {
 input: END;
 
 input: input_phrase input;
+
+valseq: ;
+
+
 
 input_phrase: MAKOBJ OBJID {
   assert(data && data->pda_magic==BPRS_PDA_MAGIC);

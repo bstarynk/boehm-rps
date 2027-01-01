@@ -90,6 +90,23 @@ struct bprs_parser_data_st
 #warning incomplete bprs_parser_data_st
 };
 
+#define BPRS_SEQ_MAGIC 0xaf5d	/* 44893 */
+struct bprs_sequence_st
+{
+  const uint16_t seq_magic;	/* should be BPRS_SEQ_MAGIC */
+  uint16_t seq_typebits;	/* bitmask of bprs_kind_en */
+  unsigned seq_siz;		/* allocated size of seq_buf */
+  unsigned seq_len;		/* used length of seq_buf */
+  void **seq_buf;		/* GC_MALLOC-ed buffer */
+};
+
+void bprs_seq_initialize (struct bprs_sequence_st *sq, unsigned siz);
+void bprs_seq_append (struct bprs_sequence_st *sq, const void *ptr);
+int bprs_seq_length (const struct bprs_sequence_st *sq);
+uint32_t bprs_seq_bits_type (const struct bprs_sequence_st *sq);
+void *bprs_seq_nth (const struct bprs_sequence_st *sq, int rank);
+
+
 struct bprs_value_st
 {
   const Bprs_Kind v_kind;

@@ -8,7 +8,7 @@
  * Author(s): Basile Starynkevitch, 92340 Bourg-la-Reine, France
  *      <basile@starynkevitch.net>
  *
- *      © Copyright (C) 2026 Basile Starynkevitch
+ *      © Copyright (C) 2026 - 2027 Basile Starynkevitch
  *
  ****/
 #include "boehmrps.h"
@@ -403,6 +403,90 @@ bprs_fatal_at (const char *srcfil, int lin, const char *fun,
   abort ();
 }				/* end bprs_fatal_at */
 
+
+void
+bprs_seq_initialize (struct bprs_sequence_st *sq, unsigned siz)
+{
+  void *z = NULL;
+  assert (sq);
+  memset ((void *) sq, 0, sizeof (*sq));
+  siz = (siz | 7) + 1;
+  if (siz > UINT_MAX / 4)
+    BPRS_FATAL ("too big siz %u for bprs_seq_initialize", siz);
+  z = GC_MALLOC (siz * sizeof (void *));
+  if (!z)
+    BPRS_FATAL ("fail to GC_MALLOC %u words for bprs_seq_initialize", siz);
+  *((uint16_t *) & sq->seq_magic) = BPRS_SEQ_MAGIC;
+  sq->seq_typebits = 0;
+  sq->seq_siz = siz;
+  sq->seq_buf = (void **) z;
+  sq->seq_len = 0;
+}				/* end bprs_seq_initialize */
+
+void
+bprs_seq_append (struct bprs_sequence_st *sq, const void *ptr)
+{
+  if (!sq || sq->seq_magic != BPRS_SEQ_MAGIC)
+    BPRS_FATAL ("invalid sq@%p in bprs_seq_append", sq);
+  unsigned slen = sq->seq_len;
+  unsigned sqsiz = sq->seq_siz;
+  if (slen > sqsiz)
+    BPRS_FATAL ("corrupted sq@%p in bprs_seq_append", sq);
+  if (sqsiz > UINT_MAX / 3)
+    BPRS_FATAL ("too big sq@%p (%u words) in bprs_seq_append", sq, sqsiz);
+  if (slen + 2 > sqsiz)
+    {
+      unsigned newsiz = 1 + (((5 * slen / 4) + 10) | 7);
+      assert (newsiz > sqsiz && newsiz < UINT_MAX / 2);
+      void *newzon = GC_MALLOC (newsiz * sizeof (void *));
+      if (!newzon)
+	BPRS_FATAL ("out of memory (newsiz=%u) in bprs_seq_append", newsiz);
+      memset (newzon, 0, newsiz * sizeof (void *));
+      if (slen > 0)
+	memcpy (newzon, (void *) sq->seq_buf, slen * sizeof (void *));
+      sq->seq_buf = (void **) newzon;
+      sq->seq_siz = newsiz;
+    };
+  Bprs_Kind ptrkind = bprs_value_kind (ptr);
+  sq->seq_typebits |= (1 << (unsigned) ptrkind);
+}				/* end bprs_seq_append */
+
+int
+bprs_seq_length (const struct bprs_sequence_st *sq)
+{
+  if (!sq || sq->seq_magic != BPRS_SEQ_MAGIC)
+    return -1;
+  unsigned slen = sq->seq_len;
+  unsigned sqsiz = sq->seq_siz;
+  if (slen > sqsiz)
+    BPRS_FATAL ("corrupted sq@%p in bprs_seq_length", sq);
+  return slen;
+}
+
+uint32_t
+bprs_seq_bits_type (const struct bprs_sequence_st *sq)
+{
+  if (!sq || sq->seq_magic != BPRS_SEQ_MAGIC)
+    return 0;
+  return sq->seq_typebits;
+}				/* end bprs_seq_bits_type */
+
+void *
+bprs_seq_nth (const struct bprs_sequence_st *sq, int rank)
+{
+  if (!sq || sq->seq_magic != BPRS_SEQ_MAGIC)
+    return NULL;
+  unsigned slen = sq->seq_len;
+  unsigned sqsiz = sq->seq_siz;
+  if (slen > sqsiz)
+    BPRS_FATAL ("corrupted sq@%p in bprs_seq_nth", sq);
+  if (rank < 0)
+    rank += slen;
+  assert (sq->seq_buf || sqsiz == 0);
+  if (rank >= 0 && rank < slen)
+    return sq->seq_buf[rank];
+  return NULL;
+}				/* end bprs_seq_nth */
 
 void
 bprs_last_util (void)
