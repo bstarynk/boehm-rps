@@ -404,6 +404,18 @@ bprs_fatal_at (const char *srcfil, int lin, const char *fun,
 }				/* end bprs_fatal_at */
 
 
+struct bprs_sequence_st *
+bprs_seq_gc_alloc (unsigned siz)
+{
+  struct bprs_sequence_st *seq = GC_MALLOC (sizeof (struct bprs_sequence_st));
+  if (!seq)
+    BPRS_FATAL ("failed to allocate bprs_sequence_st");
+  memset ((void *) seq, 0, sizeof (struct bprs_sequence_st));
+  bprs_seq_initialize (seq, siz);
+  return seq;
+}				/* end bprs_seq_gc_alloc */
+
+
 void
 bprs_seq_initialize (struct bprs_sequence_st *sq, unsigned siz)
 {
