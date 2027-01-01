@@ -72,21 +72,21 @@ struct bprs_carbparse_stack;
 struct bprs_parser_data_st
 {
   const uint16_t pda_magic;	/* should be BPRS_PDA_MAGIC */
-  unsigned pda_bufsiz;          /* allocated size of pda_buf */
-  unsigned pda_buflen;          /* used length of pda_buf */
-  char *pda_buf;                /* GC_MALLOC_ATOMIC-ed buffer */
-  unsigned pda_ptrsiz;          /* allocated word size of pda_ptrarr */
-  unsigned pda_ptrlen;          /* used word length of pda_ptrarr */
-  void **pda_ptrarr;                /* GC_MALLOC-ed array */
-  char const* pda_path;
+  unsigned pda_bufsiz;		/* allocated size of pda_buf */
+  unsigned pda_buflen;		/* used length of pda_buf */
+  char *pda_buf;		/* GC_MALLOC_ATOMIC-ed buffer */
+  unsigned pda_ptrsiz;		/* allocated word size of pda_ptrarr */
+  unsigned pda_ptrlen;		/* used word length of pda_ptrarr */
+  void **pda_ptrarr;		/* GC_MALLOC-ed array */
+  char const *pda_path;
   int pda_lineno;
-  FILE* pda_inpf;
-  void* pda_data1;
-  void* pda_data2;
-  Bprs_Value* pda_val1;
-  Bprs_Value* pda_val2;
-  Bprs_Object* pda_ob1;
-  Bprs_Object* pda_ob2;
+  FILE *pda_inpf;
+  void *pda_data1;
+  void *pda_data2;
+  Bprs_Value *pda_val1;
+  Bprs_Value *pda_val2;
+  Bprs_Object *pda_ob1;
+  Bprs_Object *pda_ob2;
 #warning incomplete bprs_parser_data_st
 };
 
