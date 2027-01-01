@@ -4,6 +4,7 @@
 ##      Basile STARYNKEVITCH, 92340 Bourg-la-Reine, France,
 ##                    <basile@starynkevitch.net>
 CC = gcc #the Gnu C compiler
+WC ?= wc # POSIX word counter
 CARBURETTA = carburetta #parser generator from carburetta.com
 INDENT ?= indent
 ### une fois que le logiciel fonctionne et a été débogué faire make clean
@@ -23,7 +24,7 @@ endif
 ### convention generated/_*_.c are temporary
 GENERATED_C_FILES = $(wildcard generated/*.c)
 .SUFFIXES: .i 
-.PHONY: all clean indent
+.PHONY: all clean indent wordcount
 all:
 	$(MAKE) _carbparse_.h
 	$(MAKE) rpsboehm
@@ -34,6 +35,9 @@ endif
 
 clean:
 	/bin/rm -vf *~ obj/*.o rpsboehm nlrpsboehm  _*_.c *.i *~ *% core* _carbpar*
+
+wordcount: carbparse.cbrt $(HUMAN_HEADER)  $(HUMAN_C_FILES) | GNUmakefile
+	$(WC) --chars --max-line-length $^ < /dev/null
 
 indent:
 	$(INDENT) -v $(HUMAN_HEADER)
