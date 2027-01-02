@@ -163,9 +163,30 @@ input: END;
 input: input_phrase input;
 
 %type valseq: struct bprs_sequence_st*
+%type valexpr: Bprs_Value*
+
 valseq: { $$= NULL; }
+valseq: valseq COMMA valexpr {
+  struct bprs_sequence_st* sq0 = $0;
+  const unsigned inisiz=8;
+  if (!sq0)
+    sq0 = bprs_seq_gc_alloc (inisiz);
+  bprs_seq_append(sq0, (const void*)$2);
+  $$ = sq0;
+}
 
+valexpr: INT {
+  intptr_t i = $0;
+  $$ = (Bprs_Value*)bprs_make_int(i);
+}
 
+valexpr: STRING {
+  $$ = (Bprs_Value*)bprs_make_string($0);
+}
+
+valexpr: DOUBLE {
+  $$ = (Bprs_Value*)bprs_make_double($0);
+}
 
 input_phrase: MAKOBJ OBJID {
   assert(data && data->pda_magic==BPRS_PDA_MAGIC);
@@ -173,7 +194,7 @@ input_phrase: MAKOBJ OBJID {
   _Pragma("message \"incomplete input_phrase MAKOBJ\"");
 }
 
-input_phrase: MAKTUP LEFT_PAREN RIGHT_PAREN {
+input_phrase: MAKTUP LEFT_PAREN valseq RIGHT_PAREN {
   assert(data && data->pda_magic==BPRS_PDA_MAGIC);
   _Pragma("message \"incomplete input_phrase MAKTUP\"");
 }
