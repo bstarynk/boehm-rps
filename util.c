@@ -495,7 +495,7 @@ bprs_seq_nth (const struct bprs_sequence_st *sq, int rank)
   if (rank < 0)
     rank += slen;
   assert (sq->seq_buf || sqsiz == 0);
-  if (rank >= 0 && rank < slen)
+  if (rank >= 0 && rank < (int) slen)
     return sq->seq_buf[rank];
   return NULL;
 }				/* end bprs_seq_nth */
